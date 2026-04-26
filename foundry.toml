@@ -1,0 +1,14 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.24"
+optimizer = true
+optimizer_runs = 200
+
+[rpc_endpoints]
+polygon = "${JPYC_POLYGON_FORK_RPC_URL}"
+
+[fmt]
+line_length = 100
