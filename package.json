@@ -4,20 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json && forge build",
+    "build": "tsc -p tsconfig.json && wrangler deploy --dry-run --outdir dist/worker && forge build",
     "test": "vitest run && forge test --no-match-contract JPYCPolygonForkTest",
+    "deploy": "wrangler deploy",
     "test:fork": "JPYC_POLYGON_FORK_RPC_URL=${JPYC_POLYGON_FORK_RPC_URL:-https://polygon-bor-rpc.publicnode.com} forge test --match-contract JPYCPolygonForkTest -vvv",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "format": "forge fmt"
   },
   "dependencies": {
-    "@fastify/cors": "^11.2.0",
-    "fastify": "^5.8.5",
+    "hono": "^4.12.15",
     "viem": "^2.37.6"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260426.1",
     "@types/node": "^20.19.2",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.5",
+    "wrangler": "^4.85.0"
   }
 }

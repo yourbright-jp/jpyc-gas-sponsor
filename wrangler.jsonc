@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jpyc-gas-sponsor",
+  "main": "api/index.ts",
+  "compatibility_date": "2026-04-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "JPYC_ADDRESS": "0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29",
+    "EXECUTOR_ADDRESS": "0x0000000000000000000000000000000000000000",
+    "RELAYER_ADDRESS": "0x0000000000000000000000000000000000000000",
+    "TREASURY_ADDRESS": "0x0000000000000000000000000000000000000000",
+    "POLYGON_RPC_URL": "https://polygon-mainnet.g.alchemy.com/v2/REPLACE_ME"
+  },
+  "d1_databases": [
+    {
+      "binding": "GAS_SPONSOR_DB",
+      "database_name": "jpyc-gas-sponsor",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "GAS_SPONSOR_QUEUE",
+        "queue": "jpyc-gas-sponsor-tx"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "jpyc-gas-sponsor-tx",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1
+      }
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "RELAYER_WALLET",
+        "class_name": "RelayerWalletDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RelayerWalletDO"]
+    }
+  ]
+}

@@ -64,11 +64,20 @@ value   = amount + fee
 
 ## API
 
-Relayer API lives in `api/` and exposes:
+Relayer API is now Cloudflare-native. It uses:
+
+- Cloudflare Workers + Hono for HTTP routes
+- D1 for quotes and request state
+- Queues for async transaction jobs
+- Durable Objects for per-relayer-wallet serialized tx submission / nonce safety
+- Workers Secrets for the relayer private key
+
+Endpoints:
 
 ```text
 POST /v1/polygon/jpyc/gasless-transfer/quote
 POST /v1/polygon/jpyc/gasless-transfer/submit
+GET  /v1/polygon/jpyc/gasless-transfer/:requestId
 GET  /health
 ```
 
@@ -78,17 +87,43 @@ Run locally:
 npm install
 npm run typecheck
 npm test
+npm run build
 npm run test:fork
 ```
 
-Required runtime environment for the API:
+Create Cloudflare resources:
+
+```bash
+npx wrangler d1 create jpyc-gas-sponsor
+npx wrangler queues create jpyc-gas-sponsor-tx
+```
+
+Then put the returned D1 database id into `wrangler.jsonc` and apply migrations:
+
+```bash
+npx wrangler d1 migrations apply jpyc-gas-sponsor --remote
+```
+
+Set secrets:
+
+```bash
+npx wrangler secret put RELAYER_PRIVATE_KEY
+```
+
+Runtime vars in `wrangler.jsonc`:
 
 ```bash
 POLYGON_RPC_URL=https://...
-RELAYER_PRIVATE_KEY=0x...
 JPYC_ADDRESS=0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29
 EXECUTOR_ADDRESS=0x...
+RELAYER_ADDRESS=0x...
 TREASURY_ADDRESS=0x...
+```
+
+Deploy:
+
+```bash
+npm run deploy
 ```
 
 ## Deployment
